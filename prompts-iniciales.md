@@ -131,4 +131,117 @@ Este archivo documenta todos los prompts utilizados en el proyecto para referenc
 
 ---
 
+## Prompt 7: Añadir Candidato al Sistema (Feature)
+
+**Prompt:**
+> Añadir Candidato al Sistema
+> Como reclutador,
+> Quiero tener la capacidad de añadir candidatos al sistema ATS,
+> Para que pueda gestionar sus datos y procesos de selección de manera eficiente.
+> 
+> Criterios de Aceptación:
+> - Accesibilidad de la función: Debe haber un botón o enlace claramente visible para añadir un nuevo candidato desde la página principal del dashboard del reclutador.
+> - Formulario de ingreso de datos: Al seleccionar la opción de añadir candidato, se debe presentar un formulario que incluya los campos necesarios para capturar la información del candidato como nombre, apellido, correo electrónico, teléfono, dirección, educación y experiencia laboral.
+> - Validación de datos: El formulario debe validar los datos ingresados para asegurar que son completos y correctos.
+> - Carga de documentos: El reclutador debe tener la opción de cargar el CV del candidato en formato PDF o DOCX.
+> - Confirmación de añadido: Una vez completado el formulario y enviada la información, debe aparecer un mensaje de confirmación.
+> - Errores y manejo de excepciones: En caso de error, el sistema debe mostrar un mensaje adecuado al usuario.
+> - Accesibilidad y compatibilidad: La funcionalidad debe ser accesible y compatible con diferentes dispositivos y navegadores web.
+> 
+> Decisiones técnicas tomadas:
+> 1. Validación: Se usa validación nativa de Mantine (no react-hook-form + zod por compatibilidad)
+> 2. Almacenamiento CV: Disco local con multer (preparado para migrar a cloud)
+> 3. Experiencia laboral: Entidad separada en BD con relación 1:N a Candidate
+> 4. UI: Mantine v7 (compatible con React 18), diseño moderno y minimalista
+
+**Resultado:** Se implementó la funcionalidad completa:
+- Backend: Modelo Prisma con Candidate y WorkExperience, API REST con endpoints CRUD, middleware de upload con multer
+- Frontend: Dashboard con lista de candidatos y búsqueda, formulario con validación, sección dinámica de experiencia laboral, modal de detalles
+- Migración Prisma aplicada exitosamente
+
+---
+
+## Prompt 8: Correcciones a Feature "Añadir Candidato"
+
+**Prompt:**
+> Habíamos quedado en que solo era opcional el CV. El resto es obligatorio. Por otro lado, la educación deberían ser 1-N registros enlazados al candidato, como la experiencia laboral, que no puede ser opcional ya que debería ser 1-N. Además, una vez guardado el candidato, solo se puede visualizar, y no editar. No tiene sentido
+
+**Resultado:** Se aplicaron las siguientes correcciones:
+- Educación convertida a entidad 1-N (Education) relacionada con Candidate
+- Todos los campos obligatorios excepto CV: firstName, lastName, email, phone, address, workExperiences (al menos 1)
+- Se eliminó funcionalidad de edición - candidatos son solo lectura
+- Se actualizó schema Prisma, controller, validaciones y frontend
+- Nueva migración: `add_education_and_required_fields`
+- Componente EducationSection creado para gestionar formación académica
+
+---
+
+## Prompt 9: Correcciones de UX en Formulario
+
+**Prompt:**
+> 1. Quitar el mensaje "Al menos una experiencia laboral es requerida" visible por defecto. Solo debería aparecer en caso de intentar guardar sin añadir ninguna
+> 2. Los campos obligatorios deberían mostrar el error de validación al intentar guardar todos juntos. No ir mostrando uno por uno el error hasta que valide el formulario
+> 3. Como la formación y la experiencia laboral son obligatorios deberían mostrar también el asterisco. En caso de guardar sin añadir ninguna deberían mostrar su error de validación
+
+**Resultado:**
+- Eliminado Alert visible por defecto en CandidateForm
+- Añadido `validateInputOnChange: false, validateInputOnBlur: true` al form para validar solo al guardar
+- Secciones de Educación y Experiencia laboral ahora muestran asterisco (*) cuando son obligatorias
+- Errores de validación para arrays de educations y workExperiences se muestran solo al intentar guardar sin datos
+
+---
+
+## Prompt 10: Corrección de consistencia en validación
+
+**Prompt:**
+> No es consistente. Si la educación y formación son igualmente obligatorias, debería poner en ambos casos: No hay formación o experiencia añadida según el caso, y al intentar guardar sin ellas mostrar un error de validación en ambos casos coherente con el resto de las validaciones
+
+**Resultado:**
+- Se mantiene texto "No hay formación/experiencia añadida" visible por defecto cuando las secciones están vacías
+- Se muestran errores de validación inline para educations y workExperiences al intentar guardar sin datos
+- Errores coherentes con el resto de campos obligatorios
+
+---
+
+## Prompt 11: Corrección de validación de fechas y errores de backend
+
+**Prompt:**
+> Haciendo las pruebas, no valida bien las fechas de las entradas de educación/experiencias, ya que permite introducir años de más dígitos que 4 siempre y cuando no empiecen por cero. Además, debería validar que la fecha de fin (de existir) siempre sea superior a la de inicio. Por otro lado está dando un fallo de backend al guardar y solo recibo el payload de "Internal server error" incluso corrigiendo las fechas
+
+**Resultado:**
+- Backend: Validación robusta de fechas con formato YYYY-MM-DD, validación de rango (endDate > startDate), mensajes de error específicos en español
+- Frontend: Función isValidDate con regex para formato YYYY-MM-DD, validación de rango de fechas antes de enviar
+- Campos requeridos marcados con asterisco: institution, degree, startDate (educación) y company, city, position, startDate (experiencia)
+- Fecha fin marcada como opcional con description
+- Mejor manejo de errores del backend que ahora devuelve mensajes descriptivos
+
+---
+
+## Prompt 12: Corrección de validación de campos en arrays
+
+**Prompt:**
+> Fallos encontrados en pruebas:
+> - Al expandir una nueva experiencia/educación para que no esté vacía, no se validan sus campos al intentar guardar
+> - Da un error 400 diciendo que la empresa no puede estar vacía cuando en el payload se ve que no va vacía
+> - Se pueden seguir poniendo años con más de 4 dígitos
+
+**Resultado:**
+- Validación simplificada: solo verifica que es una fecha válida con `length === 10` (YYYY-MM-DD)
+- Errores de validación se muestran correctamente para campos dentro de experiencias y educaciones
+- Se eliminó validación estricta de formato de año
+- Mensajes de error incluyen el índice del elemento (ej: "La empresa es requerida en experiencia laboral 1")
+
+---
+
+## Prompt 13: Validaciones no se mostraban en secciones
+
+**Prompt:**
+> No se muestran validaciones de cliente en las experiencias / educación vacías al tratar de guardar
+
+**Resultado:**
+- Se movió la visualización del error `form.errors.educations` y `form.errors.workExperiences` fuera del bloque condicional `educations.length === 0 && !expanded`
+- Ahora los errores de validación se muestran siempre que estén presentes, independientemente del estado expandido de la sección
+
+---
+
 *Este archivo se actualiza automáticamente con cada nuevo prompt utilizado en el proyecto.*
