@@ -94,4 +94,41 @@ Este archivo documenta todos los prompts utilizados en el proyecto para referenc
 
 ---
 
+## Prompt 4: Iniciar el proyecto
+
+**Prompt:**
+> Start the project
+
+**Resultado:** Se ejecutaron los siguientes pasos:
+1. `docker-compose up -d` - Inició el contenedor PostgreSQL
+2. `cd backend && npm install && npm run build` - Instaló dependencias y compiló TypeScript
+3. `cd frontend && npm install && npm run build` - Instaló dependencias y generó bundle de producción
+4. `npm run dev` en backend - Inició servidor Express en puerto 3010
+5. `npm start` en frontend - Inició servidor React en puerto 3000
+
+**Servicios activos:**
+- Backend: http://localhost:3010
+- Frontend: http://localhost:3000
+- PostgreSQL: localhost:5432
+
+---
+
+## Prompt 5: Actualizar prompts-iniciales.md
+
+**Prompt:**
+> No prompts have been added to @prompts-iniciales.md. I need to trigger an automated update on every new prompt input by the user/OpenCode
+
+**Resultado:** Se actualizó el archivo con todos los prompts faltantes (Prompt 4: "Start the project").
+
+---
+
+## Prompt 6: Agregar recordatorio a AGENTS.md
+
+**Prompt:**
+> 2
+
+**Resultado:** Se agregó la sección "Prompt tracking" al archivo AGENTS.md con la instrucción de actualizar prompts-iniciales.md después de cada sesión.
+
+---
+
 *Este archivo se actualiza automáticamente con cada nuevo prompt utilizado en el proyecto.*

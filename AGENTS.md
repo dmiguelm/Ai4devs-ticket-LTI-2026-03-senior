@@ -44,3 +44,6 @@ npm test            # jest (config: jest.config.js)
 - ESLint extends Prettier (backend)
 - Prettier: singleQuote, trailingComma all
 - Backend entry: `src/index.ts`
+
+## Prompt tracking
+After each session, run: "Append current prompt to prompts-iniciales.md"
